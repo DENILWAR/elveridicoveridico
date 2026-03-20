@@ -1,0 +1,195 @@
+# =============================================================================
+# VERIDICO — .gitignore
+# Proyecto: Spring Boot backend + Electron frontend
+# NUNCA incluir credenciales, certificados, datos de producción ni PDFs reales
+# =============================================================================
+
+
+# ─────────────────────────────────────────────
+# 🔴 SECRETOS Y CREDENCIALES (CRÍTICO)
+# ─────────────────────────────────────────────
+
+# Variables de entorno con valores reales (el .env.example SÍ se commitea)
+.env
+.env.local
+.env.production
+.env.*.local
+.env.example
+test-api.sh
+
+# Certificados y keystores — NUNCA al repo
+*.p12
+*.pfx
+*.jks
+*.key
+*.pem
+*.crt
+*.cer
+*.der
+
+# Directorio de certificados dentro del proyecto
+src/main/resources/certificates/
+
+# Ficheros de secretos ad-hoc
+secrets/
+credentials/
+private/
+
+
+# ─────────────────────────────────────────────
+# 📄 DATOS GENERADOS EN RUNTIME (SENSIBLES)
+# ─────────────────────────────────────────────
+
+# Directorio de datos local de Docker / desarrollo
+.data/
+
+# PDFs de facturas generados — son datos de cliente, no código
+*.pdf
+
+# Almacenamiento inmutable (WORM) y backups — datos reales de producción
+/var/veridico/
+immutable_storage/
+/backups/
+/storage/
+
+# Logs de aplicación
+*.log
+logs/
+/var/log/veridico/
+
+
+# ─────────────────────────────────────────────
+# ☕ JAVA / MAVEN (BACKEND)
+# ─────────────────────────────────────────────
+
+# Compilados Java
+*.class
+
+# Build de Maven — generado, nunca al repo
+target/
+
+# JARs/WARs/EARs empaquetados
+*.jar
+*.war
+*.ear
+*.nar
+
+# Dumps de SQL (volcados de BD) — las migraciones Flyway en src/ SÍ se commitean
+/dumps/
+*-dump.sql
+*.sql.bak
+
+# Maven wrapper (opcional — descomenta si no usas wrapper en CI)
+# .mvn/wrapper/maven-wrapper.jar
+# mvnw
+# mvnw.cmd
+
+
+# ─────────────────────────────────────────────
+# ⚡ NODE / ELECTRON / VITE (FRONTEND)
+# ─────────────────────────────────────────────
+
+# Dependencias instaladas — siempre regenerables con npm install
+frontend/node_modules/
+node_modules/
+
+# Build de Vite (renderer)
+frontend/dist/
+
+# Build de Electron (main process compilado)
+frontend/dist-electron/
+
+# Output de electron-builder (instaladores .dmg, .exe, .AppImage)
+frontend/release/
+release/
+
+# Caché de Vite
+frontend/.vite/
+.vite/
+
+# TypeScript build info
+*.tsbuildinfo
+
+
+# ─────────────────────────────────────────────
+# 🐳 DOCKER
+# ─────────────────────────────────────────────
+
+# Override local de docker-compose (para credenciales personales)
+docker-compose.override.yml
+docker-compose.local.yml
+
+
+# ─────────────────────────────────────────────
+# 🧠 HERRAMIENTAS DE IA / CLAUDE CODE
+# ─────────────────────────────────────────────
+
+# Contexto de sesión de Claude Code — no es código del proyecto
+.claude/
+
+
+# ─────────────────────────────────────────────
+# 🖥️ IDEs Y EDITORES
+# ─────────────────────────────────────────────
+
+# IntelliJ IDEA / JetBrains
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# VS Code
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json.example
+
+# Eclipse
+.settings/
+.classpath
+.project
+.factorypath
+
+# NetBeans
+nbproject/
+nbbuild/
+nbdist/
+nbactions.xml
+nb-configuration.xml
+
+
+# ─────────────────────────────────────────────
+# 💻 SISTEMA OPERATIVO
+# ─────────────────────────────────────────────
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+
+# ─────────────────────────────────────────────
+# 🗑️ FICHEROS TEMPORALES
+# ─────────────────────────────────────────────
+
+*.tmp
+*.bak
+*.swp
+*.orig
+*.rej
+
+# Test reports (regenerables)
+/test-results/
+/surefire-reports/

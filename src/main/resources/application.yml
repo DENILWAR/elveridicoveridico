@@ -1,0 +1,138 @@
+spring:
+  application:
+    name: veridico-facturacion
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/veridico_db
+    username: veridico_user
+    password: "${DB_PASSWORD:changeme}"
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          lob:
+            non_contextual_creation: true
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    schemas: public
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+# Configuración específica de Veridico
+veridico:
+  # Información del software (OBLIGATORIO según RD 1007/2023)
+  software:
+    name: "Veridico Facturación"
+    version: "1.0.0"
+    developer-nif: "47929828J"
+    developer-name: "Denilson Arnau Capa Morocho"
+    software-id: "VERIDICO-001"
+    installation-id: "${INSTALLATION_ID:DEFAULT-INSTALL}"
+
+  # Configuración de numeración de facturas
+  numbering:
+    # Formato del número completo. Variables: {series}, {year}, {number}, {prefix}
+    # Ejemplos:
+    #   "{series}/{year}/{number}"       -> A/2026/00001
+    #   "{series}-{year}-{number}"       -> FRA-2026-00001
+    #   "{prefix}{series}{year}{number}" -> INV-A202600001
+    default-format: "{series}-{year}-{number}"
+    # Dígitos del número (padding con ceros a la izquierda)
+    default-padding: 3
+
+  # Modo de cumplimiento
+  compliance:
+    mode: NO_VERIFACTU  # VERIFACTU | NO_VERIFACTU
+
+  # Configuración de firma electrónica
+  signature:
+    enabled: true
+    algorithm: "SHA256withRSA"
+    keystore:
+      path: "classpath:certificates/keystore.p12"
+      password: "${KEYSTORE_PASSWORD:changeme}"
+      alias: "veridico"
+
+  # Configuración de sellado temporal
+  timestamp:
+    enabled: true
+    provider: "SYSTEM"  # SYSTEM | RFC3161
+    tsa-url: ""  # URL de autoridad de sellado (si se usa RFC3161)
+
+  # Configuración de almacenamiento inmutable
+  storage:
+    immutable:
+      enabled: true
+      path: "${STORAGE_PATH:/var/veridico/immutable}"
+      retention-years: 4
+    backup:
+      enabled: true
+      path: "${BACKUP_PATH:/var/veridico/backup}"
+    pdf:
+      base-path: "${PDF_STORAGE_PATH:/var/veridico/pdfs}"
+
+  # Configuración de QR
+  qr:
+    enabled: true
+    verification-url: "${QR_VERIFICATION_URL:}"
+    version: "1.0"
+    size: 300
+
+  # Configuración de AEAT (solo si modo VERIFACTU)
+  aeat:
+    verifactu:
+      enabled: false
+      endpoint: "https://prewww1.aeat.es/wlpl/TIKE-CONT/ValidarQR"  # Preproducción
+      certificate-path: "classpath:certificates/aeat-cert.p12"
+      certificate-password: "${AEAT_CERT_PASSWORD:}"
+      timeout: 30000
+      retry-attempts: 3
+
+  # Retención legal
+  retention:
+    default-years: 4
+    extended-years: 6
+    auto-lock: true
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.veridico.facturacion: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: /var/log/veridico/application.log
+    max-size: 10MB
+    max-history: 30
+
+# Actuator (monitoring)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized

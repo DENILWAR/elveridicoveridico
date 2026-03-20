@@ -1,0 +1,84 @@
+version: '3.8'
+
+services:
+  # Base de datos PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: veridico-postgres
+    environment:
+      POSTGRES_DB: veridico_db
+      POSTGRES_USER: veridico_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backups:/backups
+    networks:
+      - veridico-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U veridico_user -d veridico_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Aplicación Spring Boot
+  veridico-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: veridico-app
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/veridico_db
+      SPRING_DATASOURCE_USERNAME: veridico_user
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-changeme}
+      INSTALLATION_ID: ${INSTALLATION_ID:-DOCKER-001}
+      KEYSTORE_PASSWORD: ${KEYSTORE_PASSWORD:-changeme}
+      STORAGE_PATH: /var/veridico/immutable
+      BACKUP_PATH: /var/veridico/backup
+    ports:
+      - "8080:8080"
+    volumes:
+      - immutable_storage:/var/veridico/immutable
+      - backup_storage:/var/veridico/backup
+      - app_logs:/var/log/veridico
+    networks:
+      - veridico-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # PgAdmin (opcional, para administración)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: veridico-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@veridico.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    networks:
+      - veridico-network
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    profiles:
+      - debug
+
+volumes:
+  postgres_data:
+    driver: local
+  immutable_storage:
+    driver: local
+    # Para producción, usar un driver que garantice inmutabilidad (WORM)
+  backup_storage:
+    driver: local
+  app_logs:
+    driver: local
+
+networks:
+  veridico-network:
+    driver: bridge
